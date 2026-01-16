@@ -19,6 +19,11 @@ private let messageLabelMinWidth = CGFloat(120)
 extension KRProgressHUD {
     func configureProgressHUDView() {
         window.windowLevel = .normal
+        // Do not let the HUD window intercept touch events — let them pass to underlying windows/views.
+        window.isUserInteractionEnabled = false
+        // When the HUD is attached as a child view of another view controller, make the overlay view
+        // non-interactive so touches pass through to the presenting view's subviews.
+        hudViewController.view.isUserInteractionEnabled = false
         hudViewController.view.translatesAutoresizingMaskIntoConstraints = false
 
         hudView.backgroundColor = .white
@@ -77,6 +82,13 @@ extension KRProgressHUD {
             self.applyStyles()
             self.updateLayouts(message: message, iconType: iconType, image: image, imageSize: imageSize, isOnlyText: isOnlyText)
             self.isLoading = isLoading
+
+            // If the new HUD is not a loading HUD, cancel any scheduled loading timeout to avoid
+            // an outstanding timeout dismissing the newly shown (non-loading) HUD.
+            if !isLoading {
+                self.loadingTimeoutWorkItem?.cancel()
+                self.loadingTimeoutWorkItem = nil
+            }
 
             if let graceTime = self.graceTime, graceTime > 0 {
                 let timer = Timer(timeInterval: graceTime, target: self, selector: #selector(self.handleGraceTimer), userInfo: nil, repeats: false)

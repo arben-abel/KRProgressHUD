@@ -21,7 +21,8 @@ public enum KRProgressHUDMaskType {
         switch self {
         case .clear: return .clear
         case .white: return UIColor(white: 1, alpha: 0.2)
-        case .black: return UIColor(white: 0, alpha: 0.2)
+            // Reduced alpha so the background dimming is almost unnoticeable by default.
+        case .black: return UIColor(white: 0, alpha: 0.05)
         case .custom(let color): return color
         }
     }
